@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EcoTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Painel Eco</p>
+          <h1>EcoTrack</h1>
+        </div>
+        <div>
+          <span id="current-user" style="margin-right:12px;color:var(--muted)"></span>
+          <button id="logout-button" class="ghost-button" style="margin-right:8px;display:none">Sair</button>
+          <button id="reset-data" class="ghost-button">Redefinir dados</button>
+        </div>
+      </header>
+
+      <!-- Autenticação (tela inicial) -->
+      <main>
+        <section id="auth-screen" class="panel" style="max-width:520px;margin:0 auto;padding:24px;">
+          <h3>Entrar ou criar conta</h3>
+          <form id="login-form" style="margin-top:12px;">
+            <div class="field"><label for="login-username">Nome de usuário</label><input id="login-username" required/></div>
+            <div class="field" style="margin-top:12px"><label for="login-password">Senha</label><input id="login-password" type="password" required/></div>
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button type="submit" class="primary-button">Entrar</button>
+              <button id="show-create" type="button" class="ghost-button">Criar conta</button>
+            </div>
+          </form>
+
+          <form id="create-form" style="margin-top:12px;display:none;">
+            <div class="field"><label for="create-username">Nome de usuário</label><input id="create-username" required/></div>
+            <div class="field" style="margin-top:12px"><label for="create-password">Senha</label><input id="create-password" type="password" required/></div>
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button type="submit" class="primary-button">Criar conta</button>
+              <button id="show-login" type="button" class="ghost-button">Voltar</button>
+            </div>
+            <p class="subtext" style="margin-top:12px;color:var(--muted)">Os dados ficam armazenados localmente no seu navegador.</p>
+          </form>
+        </section>
+
+        <!-- Aplicativo principal (escondido até login) -->
+        <section id="app-container" style="display:none">
+          <nav style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap">
+            <button class="ghost-button tab-button" data-tab="good-actions">Boas ações</button>
+            <button class="ghost-button tab-button" data-tab="emissao-diaria">Emissão diária</button>
+            <button class="ghost-button tab-button" data-tab="awareness">Conscientização</button>
+            <button class="ghost-button tab-button" data-tab="evolution">Evolução</button>
+            <button class="ghost-button tab-button" data-tab="leaderboard">Ranking mundial</button>
+            <button class="ghost-button tab-button" data-tab="dashboard">Visão geral</button>
+          </nav>
+
+          <div id="tabs">
+            <!-- Dashboard / Visão geral -->
+            <section id="dashboard" class="panel" style="padding:18px;margin-bottom:18px;">
+              <div style="display:flex;gap:18px;align-items:center;justify-content:space-between">
+                <div>
+                  <p class="eyebrow accent">Seu impacto</p>
+                  <h2>Resumo pessoal</h2>
+                </div>
+                <div class="score-card" style="width:120px;">
+                  <p>Pontuação</p>
+                  <div class="score-ring" style="width:100px;height:100px">
+                    <div>
+                      <strong id="score-total">0</strong>
+                      <span>/100</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <section class="stats-grid" style="margin-top:18px">
+                <article class="stat-card panel">
+                  <span>Total de registros</span>
+                  <strong id="entry-count">0</strong>
+                </article>
+                <article class="stat-card panel">
+                  <span>CO₂ emitido</span>
+                  <strong id="co2-emitted">0 kg</strong>
+                </article>
+                <article class="stat-card panel">
+                  <span>CO₂ evitado</span>
+                  <strong id="carbon-saved">0 kg</strong>
+                </article>
+                <article class="stat-card panel">
+                  <span>Sequência positiva</span>
+                  <strong id="eco-streak">0 dias</strong>
+                </article>
+              </section>
+            </section>
+
+            <!-- Boas ações (segunda aba) -->
+            <section id="good-actions" class="panel" style="padding:18px;margin-bottom:18px;display:none">
+              <h3>Registrar boas ações</h3>
+              <form id="activity-form" style="margin-top:12px">
+                <div class="field-row">
+                  <div class="field">
+                    <label for="entry-date">Data</label>
+                    <input id="entry-date" name="date" type="date" required />
+                  </div>
+                  <div class="field">
+                    <label for="action-type">Ação</label>
+                    <select id="action-type" name="action" required>
+                      <option value="bike-commute">Deslocamento de bicicleta</option>
+                      <option value="reusable-bottle">Garrafa reutilizável</option>
+                      <option value="public-transit">Transporte público</option>
+                      <option value="plant-based-meal">Refeição à base de plantas</option>
+                      <option value="recycling">Reciclagem</option>
+                      <option value="energy-saving">Hábito de economia de energia</option>
+                      <option value="composting">Compostagem</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field" style="margin-top:12px">
+                  <label for="impact-level">Nível de impacto</label>
+                  <div class="slider-wrap">
+                    <input id="impact-level" name="impact" type="range" min="1" max="10" value="6" />
+                    <output id="impact-value">6 / 10</output>
+                  </div>
+                </div>
+
+                <div class="field" style="margin-top:12px">
+                  <label for="notes">Observações</label>
+                  <textarea id="notes" name="notes" rows="3" placeholder="Adicione uma breve observação sobre seu hábito..."></textarea>
+                </div>
+
+                <button type="submit" class="primary-button" style="margin-top:12px">Salvar ação</button>
+              </form>
+
+              <div style="margin-top:18px">
+                <h4>Atividades recentes</h4>
+                <ul id="entries-list" class="entries-list"></ul>
+              </div>
+            </section>
+
+            <!-- Emissão diária (terceira aba) -->
+            <section id="emissao-diaria" class="panel" style="padding:18px;margin-bottom:18px;display:none">
+              <h3>Emissão diária</h3>
+              <p class="subtext">Registre escolhas do dia a dia que geraram emissões para acompanhar e reduzir ao longo do tempo.</p>
+
+              <form id="bad-action-form" style="margin-top:12px">
+                <div class="field-row">
+                  <div class="field">
+                    <label for="bad-date">Data</label>
+                    <input id="bad-date" name="date" type="date" required />
+                  </div>
+                  <div class="field">
+                    <label for="bad-action-type">Tipo</label>
+                    <select id="bad-action-type" name="bad-action" required>
+                      <option value="car-drive">Dirigir carro</option>
+                      <option value="flight">Voo</option>
+                      <option value="meat-meal">Refeição com carne</option>
+                      <option value="single-use">Produto descartável</option>
+                      <option value="high-energy">Uso intenso de energia</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field" style="margin-top:12px">
+                  <label for="bad-quantity">Quantidade usada</label>
+                  <div style="display:flex; gap:10px; align-items:center;">
+                    <input id="bad-quantity" type="number" min="0" step="0.1" value="20" placeholder="Ex: 30" style="flex:1" required />
+                    <span id="bad-quantity-unit" style="min-width:70px; text-align:right; color:#2c5f4d; font-weight:700">km</span>
+                  </div>
+                </div>
+
+                <div class="field" style="margin-top:12px">
+                  <label>Estimativa de CO₂</label>
+                  <div id="bad-co2" style="padding:10px 12px; border:1px solid #dfe9e2; border-radius:10px; background:#f7faf8; color:#1d4735; font-weight:600">0 kg</div>
+                </div>
+
+                <div class="field" style="margin-top:12px">
+                  <label for="bad-notes">Observações</label>
+                  <textarea id="bad-notes" rows="2" placeholder="Adicione detalhes..."></textarea>
+                </div>
+
+                <button type="submit" class="primary-button" style="margin-top:12px">Registrar</button>
+              </form>
+
+              <div style="margin-top:18px">
+                <h4>Registros</h4>
+                <ul id="bad-entries-list" class="entries-list"></ul>
+              </div>
+            </section>
+
+            <!-- Conscientização (quarta aba) -->
+            <section id="awareness" class="panel" style="padding:18px;margin-bottom:18px;display:none">
+              <h3>Conscientização sobre emissões</h3>
+              <div id="articles"></div>
+            </section>
+
+            <!-- Evolução (quinta aba) -->
+            <section id="evolution" class="panel" style="padding:18px;margin-bottom:18px;display:none">
+              <h3>Evolução das emissões</h3>
+              <canvas id="emission-chart" width="800" height="250" style="width:100%;max-width:900px"></canvas>
+            </section>
+
+            <!-- Ranking (sexta aba) -->
+            <section id="leaderboard" class="panel" style="padding:18px;margin-bottom:18px;display:none">
+              <h3>Ranking mundial</h3>
+              <p class="subtext">Quem menos emite fica no topo.</p>
+              <ol id="leader-list" style="margin-top:12px"></ol>
+            </section>
+
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
